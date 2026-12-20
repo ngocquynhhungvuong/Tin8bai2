@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 2: Trắc Nghiệm Thông Tin Trong Môi Trường Số - Tin Học 8</title>
+    <!-- Tải Tailwind CSS và Font chữ Inter hiển thị dấu tiếng Việt sắc nét -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-3 sm:p-5 antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- =================================================================
+         KHUNG CHÍNH CỦA TRIỂN LÃM SỐ
+    ================================================================== -->
+    <main class="w-full max-w-3xl bg-slate-900/95 border-2 border-cyan-500/80 rounded-2xl p-5 sm:p-8 shadow-2xl shadow-cyan-500/20">
+
+        <!-- Thanh công cụ quản lý nơi lưu trữ & xem bảng kết quả -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-800 text-xs">
+            <div id="storageStatusIndicator" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/70 border border-amber-600/60 text-amber-300 font-medium">
+                <span>🟠 Chưa gắn link Google Sheet</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="openSheetShortcutBtn" onclick="openGoogleSheetTab()"
+                    class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-600/80 text-emerald-300 font-semibold transition cursor-pointer">
+                    <span>📄 Mở Google Sheet</span>
+                </button>
+                <button type="button" onclick="openResultsModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition cursor-pointer">
+                    <span>📊 Bảng kết quả</span>
+                    <span id="savedCountBadge" class="bg-cyan-600 text-white px-1.5 py-0.2 rounded-full text-[11px] font-bold">0</span>
+                </button>
+                <button type="button" onclick="openStorageModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-950/90 hover:bg-cyan-900 border border-cyan-600/80 text-cyan-300 font-semibold transition cursor-pointer">
+                    <span>⚙️ Gắn link Google Sheet</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ***************************************************************
+             MÀN HÌNH 1: NHẬP THÔNG TIN HỌC SINH LÀM BÀI TRẮC NGHIỆM
+        **************************************************************** -->
+        <section id="setupScreen" class="text-center space-y-5">
+            <div class="inline-flex items-center gap-2 bg-cyan-950/90 text-cyan-300 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-cyan-600/70">
+                <span>📝 BÀI TẬP TRẮC NGHIỆM • TIN HỌC 8 - BÀI 2</span>
+            </div>
+
+            <div class="space-y-2">
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold uppercase tracking-wide text-sky-400 leading-snug">
+                    THÔNG TIN TRONG MÔI TRƯỜNG SỐ
+                </h1>
+                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
+                    Bộ 10 câu hỏi trắc nghiệm ôn tập & kiểm tra kiến thức Bài 2 (SGK Trang 10 – 13).<br>
+                    <span class="text-slate-400">Kết quả làm bài sẽ được chấm điểm tự động và gửi trực tiếp về Google Sheet của giáo viên.</span>
+                </p>
+            </div>
+
+            <!-- Thẻ tóm tắt cấu trúc đề trắc nghiệm -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3">
+                    <div class="text-base sm:text-lg font-extrabold text-cyan-400">10 câu</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400">Trắc nghiệm 4 lựa chọn</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3">
+                    <div class="text-base sm:text-lg font-extrabold text-amber-300">10 điểm</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400">1 điểm / câu đúng</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3">
+                    <div class="text-base sm:text-lg font-extrabold text-emerald-400">Tự động</div>
+                    <div class="text-[11px] sm:text-xs text-slate-400">Gửi về Google Sheet</div>
+                </div>
+            </div>
+
+            <!-- Khung thông báo nhắc nhở (thay thế alert) -->
+            <div id="setupAlert" class="hidden text-left bg-rose-950/85 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-2.5">
+                <span class="text-base">⚠️</span>
+                <span id="setupAlertText"></span>
+            </div>
+
+            <div class="text-left space-y-4 bg-slate-800/70 p-4 sm:p-6 rounded-2xl border border-slate-700/80">
+                <div>
+                    <label for="studentName" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                        Họ và tên học sinh <span class="text-rose-400">*</span>
+                    </label>
+                    <input type="text" id="studentName" placeholder="Nhập đầy đủ Họ và Tên của em..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-900 text-slate-100 placeholder-slate-500 text-sm sm:text-base focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none transition">
+                </div>
+
+                <div>
+                    <label for="className" class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                        Lớp học <span class="text-rose-400">*</span>
+                    </label>
+                    <input type="text" id="className" placeholder="Nhập tên lớp của em (VD: 8A1, 8/2, 8A3...)"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-900 text-slate-100 placeholder-slate-500 text-sm sm:text-base focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none transition">
+                </div>
+            </div>
+
+            <button type="button" onclick="startQuiz()"
+                class="w-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition cursor-pointer">
+                BẮT ĐẦU LÀM BÀI TRẮC NGHIỆM 🚀
+            </button>
+        </section>
+
+        <!-- ***************************************************************
+             MÀN HÌNH 2: BỘ CÂU HỎI TRẮC NGHIỆM (10 CÂU)
+        **************************************************************** -->
+        <section id="quizScreen" class="hidden space-y-5">
+            <!-- Thanh thông tin học sinh, thời gian & tiến độ -->
+            <div class="sticky top-2 z-20 bg-slate-900/95 backdrop-blur-md border border-cyan-500/50 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div class="text-slate-200">
+                        👤 <strong id="displayStudentInfo" class="text-cyan-300"></strong>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-slate-800 border border-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-mono font-bold text-xs">
+                            ⏱️ <span id="timerDisplay">00:00</span>
+                        </span>
+                        <span id="progressBadge" class="bg-cyan-950 text-cyan-300 border border-cyan-700 px-2.5 py-1 rounded-lg font-bold text-xs">
+                            Đã chọn: 0/10
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Bảng số câu hỏi điều hướng nhanh -->
+                <div id="questionNavGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+            </div>
+
+            <!-- Danh sách 10 câu hỏi trắc nghiệm -->
+            <div id="quizContainer" class="space-y-4"></div>
+
+            <!-- Nút nộp bài trắc nghiệm -->
+            <div class="pt-2">
+                <button type="button" onclick="requestSubmitQuiz()"
+                    class="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 active:scale-[0.99] text-white font-extrabold py-4 px-6 rounded-xl text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+                    NỘP BÀI & GỬI KẾT QUẢ VỀ GOOGLE SHEET ✅
+                </button>
+            </div>
+        </section>
+
+        <!-- ***************************************************************
+             MÀN HÌNH 3: KẾT QUẢ, ĐÁP ÁN CHI TIẾT & ĐỒNG BỘ GOOGLE SHEET
+        **************************************************************** -->
+        <section id="resultScreen" class="hidden space-y-5">
+            <div class="text-center space-y-3">
+                <div class="inline-flex items-center gap-2 bg-emerald-950/90 text-emerald-300 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-emerald-600/70">
+                    <span>✅ HOÀN THÀNH BÀI TRẮC NGHIỆM BÀI 2</span>
+                </div>
+
+                <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-400 uppercase">
+                    KẾT QUẢ BÀI LÀM CỦA EM
+                </h2>
+
+                <div class="bg-slate-800/85 border border-slate-700 rounded-2xl p-5 space-y-2">
+                    <p id="finalStudentLine" class="text-sm sm:text-base text-slate-300"></p>
+                    <p id="finalScore" class="text-2xl sm:text-3xl font-extrabold text-amber-300"></p>
+                    <p id="finalRemark" class="text-xs sm:text-sm text-slate-400"></p>
+                </div>
+
+                <div id="statusSync" class="p-4 rounded-xl text-xs sm:text-sm bg-cyan-950/80 text-sky-300 border border-dashed border-cyan-600 leading-relaxed text-left">
+                    ⏳ Đang tự động gửi kết quả về Google Trang tính của giáo viên...
+                </div>
+            </div>
+
+            <!-- Các nút thao tác lưu trữ & xuất kết quả trực tiếp -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="openStorageModal()"
+                    class="bg-amber-600/90 hover:bg-amber-500 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    ⚙️ Gắn link Google Sheet
+                </button>
+                <button type="button" onclick="openResultsModal()"
+                    class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    📊 Xem bảng kết quả
+                </button>
+                <button type="button" onclick="exportResultsToCSV()"
+                    class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    📥 Tải file Excel (.CSV)
+                </button>
+            </div>
+
+            <!-- Khu vực xem lại đáp án & giải thích chi tiết từng câu -->
+            <div class="space-y-3 pt-2">
+                <h3 class="text-sm sm:text-base font-extrabold text-sky-400 uppercase tracking-wide flex items-center gap-2">
+                    <span>📖 XEM LẠI ĐÁP ÁN & GIẢI THÍCH CHI TIẾT</span>
+                </h3>
+                <div id="reviewContainer" class="space-y-3.5"></div>
+            </div>
+
+            <button type="button" onclick="resetQuiz()"
+                class="w-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl text-sm sm:text-base shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                🔄 LÀM LẠI BÀI TRẮC NGHIỆM
+            </button>
+        </section>
+    </main>
+
+    <!-- =================================================================
+         MODAL XÁC NHẬN NỘP BÀI KHI CÒN CÂU CHƯA CHỌN (THAY THẾ CONFIRM)
+    ================================================================== -->
+    <div id="confirmSubmitModal" onclick="if(event.target.id==='confirmSubmitModal') closeConfirmModal()"
+        class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 sm:p-6 w-full max-w-md text-left shadow-2xl space-y-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-amber-300">
+                ⚠️ Em vẫn còn câu hỏi chưa chọn đáp án!
+            </h3>
+            <p id="confirmSubmitText" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeConfirmModal()"
+                    class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    Quay lại làm tiếp
+                </button>
+                <button type="button" onclick="closeConfirmModal(); submitQuiz();"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    Vẫn nộp bài ✅
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL CẤU HÌNH GẮN LINK GOOGLE SHEET & GOOGLE APPS SCRIPT
+    ================================================================== -->
+    <div id="storageConfigModal" onclick="if(event.target.id==='storageConfigModal') closeStorageModal()"
+        class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-slate-900 border-2 border-cyan-400 rounded-2xl p-5 sm:p-6 w-full max-w-2xl max-h-[92vh] overflow-y-auto relative text-left shadow-2xl my-auto space-y-4">
+            <button type="button" onclick="closeStorageModal()" aria-label="Đóng cài đặt"
+                class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center text-2xl font-bold transition cursor-pointer">
+                &times;
+            </button>
+
+            <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-sky-400 pr-10">
+                    ⚙️ CẤU HÌNH GẮN LINK GOOGLE SHEET NHẬN KẾT QUẢ
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    Dán link Google Trang tính của bạn vào bên dưới để quản lý và tự động lưu bài làm của học sinh.
+                </p>
+            </div>
+
+            <div id="storageModalFeedback" class="hidden p-3 rounded-xl text-xs sm:text-sm font-medium"></div>
+
+            <!-- Ô 1: Link Google Sheet để mở xem trực tiếp -->
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                <label for="googleSheetViewInput" class="block text-xs sm:text-sm font-bold text-emerald-300">
+                    1. Link Google Sheet của bạn (để mở xem bảng điểm trực tiếp):
+                </label>
+                <input type="text" id="googleSheetViewInput" placeholder="https://docs.google.com/spreadsheets/d/..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-600 bg-slate-950 text-slate-100 placeholder-slate-500 text-xs sm:text-sm focus:border-cyan-400 focus:outline-none">
+            </div>
+
+            <!-- Ô 2: Link Google Apps Script Web App để tự động ghi dữ liệu -->
+            <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-2">
+                <label for="googleScriptInput" class="block text-xs sm:text-sm font-bold text-amber-300">
+                    2. Link Web App (Google Apps Script) để tự động gửi điểm vào Sheet:
+                </label>
+                <input type="text" id="googleScriptInput" placeholder="https://script.google.com/macros/s/.../exec"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-600 bg-slate-950 text-slate-100 placeholder-slate-500 text-xs sm:text-sm focus:border-cyan-400 focus:outline-none">
+                <p class="text-[11.5px] text-slate-400 leading-relaxed">
+                    * Lưu ý: Google Sheet không cho phép trang web ghi trực tiếp nếu chưa qua cầu nối Apps Script. Hãy làm theo 3 bước bên dưới để lấy link Web App trong 1 phút.
+                </p>
+            </div>
+
+            <!-- Nút lưu, kiểm tra thử & sao chép link gửi học sinh -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="saveGoogleSheetConfig()"
+                    class="w-full bg-gradient-to-r from-cyan-500 to-sky-600 hover:from-cyan-400 hover:to-sky-500 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    💾 Lưu cấu hình
+                </button>
+                <button type="button" onclick="testGoogleSheetConnection()"
+                    class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    🧪 Gửi kiểm tra thử
+                </button>
+                <button type="button" onclick="copyShareableStudentLink()"
+                    class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+                    🔗 Chép link gửi HS
+                </button>
+            </div>
+
+            <!-- Hướng dẫn lấy link Apps Script + Mã mẫu 1 chạm -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-cyan-300">📋 Mã Google Apps Script mẫu (dán vào Tiện ích mở rộng → Apps Script):</span>
+                    <button type="button" onclick="copyAppsScriptCode()"
+                        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-semibold cursor-pointer">
+                        Sao chép mã
+                    </button>
+                </div>
+                <pre id="appsScriptSample" class="text-[11px] text-slate-300 bg-slate-900 p-3 rounded-lg overflow-x-auto leading-relaxed border border-slate-800">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Thời gian", "Họ và tên", "Lớp", "Bài học", "Điểm số", "Số câu đúng", "Chi tiết câu sai"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([new Date(), data.studentName, data.className, data.lessonName, data.score, data.correctCount, data.wrongDetails]);
+  return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                <ol class="list-decimal list-inside text-[11.5px] text-slate-400 space-y-1 leading-relaxed">
+                    <li>Mở file <b>Google Sheet</b> của bạn → chọn <b>Tiện ích mở rộng (Extensions)</b> → <b>Apps Script</b>.</li>
+                    <li>Xóa mã cũ, dán đoạn mã ở trên vào và nhấn biểu tượng <b>Lưu (Ctrl + S)</b>.</li>
+                    <li>Nhấn <b>Triển khai (Deploy)</b> → <b>Tùy chọn triển khai mới (New deployment)</b> → chọn loại <b>Ứng dụng web (Web app)</b> → mục <i>Người có quyền truy cập</i> chọn <b>Bất kỳ ai (Anyone)</b> → nhấn <b>Triển khai</b> và sao chép URL dán vào Ô số 2 ở trên.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL XEM BẢNG KẾT QUẢ ĐÃ LƯU & XUẤT FILE EXCEL (.CSV)
+    ================================================================== -->
+    <div id="resultsTableModal" onclick="if(event.target.id==='resultsTableModal') closeResultsModal()"
+        class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-slate-900 border-2 border-cyan-400 rounded-2xl p-5 sm:p-6 w-full max-w-4xl max-h-[92vh] overflow-y-auto relative text-left shadow-2xl my-auto space-y-4">
+            <button type="button" onclick="closeResultsModal()" aria-label="Đóng bảng kết quả"
+                class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center text-2xl font-bold transition cursor-pointer">
+                &times;
+            </button>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pr-10">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-sky-400">
+                        📊 BẢNG TỔNG HỢP KẾT QUẢ TRẮC NGHIỆM BÀI 2
+                    </h3>
+                    <p class="text-xs text-slate-400">Dữ liệu lưu trong phiên hiện tại và trạng thái đồng bộ Google Sheet.</p>
+                </div>
+                <button type="button" onclick="exportResultsToCSV()"
+                    class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition cursor-pointer">
+                    📥 Tải file Excel (.CSV)
+                </button>
+            </div>
+
+            <div id="resultsTableContainer" class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60"></div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         JAVASCRIPT XỬ LÝ BỘ CÂU HỎI TRẮC NGHIỆM & ĐỒNG BỘ GOOGLE SHEET
+    ================================================================== -->
+    <script>
+        // 📌 1. DÁN LINK GOOGLE SHEET CỦA BẠN VÀO ĐÂY (ĐỂ MỞ XEM TRỰC TIẾP):
+        let googleSheetViewUrl = "THAY_LINK_GOOGLE_SHEET_CUA_BAN_VAO_DAY";
+
+        // 📌 2. DÁN LINK GOOGLE APPS SCRIPT WEB APP VÀO ĐÂY (ĐỂ TỰ ĐỘNG GHI ĐIỂM VÀO SHEET):
+        let googleScriptUrl = "THAY_LINK_GOOGLE_APPS_SCRIPT_CUA_CO_QUYNH_VAO_DAY";
+
+        // Bộ 10 câu hỏi trắc nghiệm chuẩn nội dung Bài 2: Thông tin trong môi trường số (Tin học 8)
+        const quizQuestions = [
+            {
+                id: 1,
+                level: "Nhận biết",
+                question: "So với thông tin truyền thống được in trên giấy, thông tin trong môi trường số có đặc điểm nổi bật nào sau đây?",
+                options: [
+                    "A. Được lưu trữ với dung lượng khổng lồ trong các thiết bị nhỏ gọn, dễ dàng sao chép và chia sẻ nhanh chóng",
+                    "B. Chỉ có thể lưu trữ được dưới dạng văn bản chữ viết, không lưu được hình ảnh hay âm thanh",
+                    "C. Không thể chỉnh sửa, sao chép hay gửi đi cho người khác qua mạng Internet",
+                    "D. Mọi thông tin đăng tải trên môi trường số đều đã được kiểm duyệt và chính xác 100%"
+                ],
+                ans: 0,
+                explain: "Thông tin số được mã hóa thành dãy bit, cho phép lưu trữ dung lượng rất lớn trong thiết bị nhỏ gọn, dễ nhân bản và truyền tải nhanh chóng qua mạng."
+            },
+            {
+                id: 2,
+                level: "Nhận biết",
+                question: "Trong tình huống bạn An chụp ảnh ruộng bậc thang bằng điện thoại thông minh rồi gửi qua thư điện tử cho bạn Khoa, ưu điểm nào của thông tin số được thể hiện rõ nhất?",
+                options: [
+                    "A. Bức ảnh gốc trên điện thoại của An sẽ tự động biến mất sau khi gửi",
+                    "B. Dễ dàng nhân bản và chia sẻ nhanh chóng tới người ở xa qua Internet",
+                    "C. Bức ảnh chỉ có thể xem được sau khi Khoa mang đi in ra giấy",
+                    "D. Thông tin số không bao giờ bị làm giả hay chỉnh sửa"
+                ],
+                ans: 1,
+                explain: "Ảnh số có thể sao chép thành nhiều bản giống hệt nhau và gửi tức thì qua thư điện tử hoặc mạng xã hội mà vẫn giữ nguyên bản gốc."
+            },
+            {
+                id: 3,
+                level: "Thông hiểu",
+                question: "Vì sao việc tìm kiếm và thu thập thông tin trong môi trường số lại nhanh chóng và thuận tiện hơn so với tìm trong sách báo giấy truyền thống?",
+                options: [
+                    "A. Vì sách báo giấy không chứa thông tin khoa học",
+                    "B. Vì thông tin số được tổ chức trên các hệ thống máy tính và có các công cụ tìm kiếm hỗ trợ tra cứu tức thì",
+                    "C. Vì máy tính tự động biết trước câu trả lời mà người dùng không cần nhập từ khóa",
+                    "D. Vì thông tin số luôn ngắn gọn hơn thông tin in trên giấy"
+                ],
+                ans: 1,
+                explain: "Nhờ được lưu trữ có cấu trúc trên các máy chủ và có các máy tìm kiếm (như Google, Bing...), người dùng chỉ mất vài giây để tra cứu thông tin cần thiết."
+            },
+            {
+                id: 4,
+                level: "Nhận biết",
+                question: "Nguyên nhân chính khiến thông tin sai lệch, tin giả (Fake News) dễ xuất hiện và lan truyền nhanh trên Internet là gì?",
+                options: [
+                    "A. Do các nhà mạng Internet cố tình tạo ra tin giả",
+                    "B. Do bất kì ai có kết nối mạng cũng có thể dễ dàng đăng tải, chỉnh sửa và chia sẻ thông tin khi chưa qua kiểm chứng",
+                    "C. Do máy tính thường xuyên tự động thay đổi nội dung bài viết",
+                    "D. Do người dùng chỉ đọc báo điện tử chính thống"
+                ],
+                ans: 1,
+                explain: "Việc tạo lập và phát tán thông tin trên môi trường số rất dễ dàng nên nhiều cá nhân, tổ chức có thể đăng tin sai sự thật để câu lượt xem hoặc trục lợi."
+            },
+            {
+                id: 5,
+                level: "Thông hiểu",
+                question: "Dấu hiệu nào sau đây cho thấy một bài viết trên mạng xã hội có nguy cơ cao là TIN GIẢ?",
+                options: [
+                    "A. Bài viết có ghi rõ tên tác giả, ngày đăng và trích dẫn nguồn từ cơ quan chức năng",
+                    "B. Tiêu đề giật gân gây hoang mang, không rõ tác giả hoặc cơ quan chịu trách nhiệm và thiếu căn cứ xác thực",
+                    "C. Bài viết được đăng trên cổng thông tin điện tử của Bộ Giáo dục và Đào tạo",
+                    "D. Nội dung bài viết trình bày khách quan, có số liệu thống kê rõ ràng"
+                ],
+                ans: 1,
+                explain: "Tin giả thường dùng tiêu đề giật gân để kích thích tò mò, giấu tên tác giả/nguồn gốc và thiếu bằng chứng khoa học hay xác nhận từ cơ quan có thẩm quyền."
+            },
+            {
+                id: 6,
+                level: "Thông hiểu",
+                question: "Khi cần tra cứu thông tin chính thức về lịch thi, quy định giáo dục hoặc hướng dẫn phòng chống dịch bệnh, nguồn thông tin nào trên Internet có độ tin cậy cao nhất?",
+                options: [
+                    "A. Các bài đăng chia sẻ lại trong hội nhóm mạng xã hội không rõ người viết",
+                    "B. Cổng thông tin điện tử của cơ quan nhà nước (tên miền .gov.vn) hoặc báo điện tử chính thống",
+                    "C. Các trang web cá nhân có nhiều quảng cáo hấp dẫn",
+                    "D. Các video cắt ghép ngắn chưa rõ nguồn gốc"
+                ],
+                ans: 1,
+                explain: "Các trang thông tin của cơ quan nhà nước (.gov.vn) và cơ quan báo chí chính thống chịu trách nhiệm pháp lý về nội dung đăng tải nên có độ tin cậy cao."
+            },
+            {
+                id: 7,
+                level: "Nhận biết",
+                question: "Theo nội dung Bài 2 (SGK Tin học 8), quy trình đánh giá độ tin cậy của một thông tin tìm thấy trên Internet gồm những bước nào?",
+                options: [
+                    "A. Đếm số lượt thích → Đọc bình luận → Chia sẻ ngay cho bạn bè",
+                    "B. Kiểm tra tác giả/tổ chức phát hành → Phân tích mục đích bài viết → Đối chiếu với nguồn tin chính thống",
+                    "C. Xem hình ảnh minh họa → Chọn bài viết đứng đầu kết quả tìm kiếm → Lưu về máy",
+                    "D. Hỏi ý kiến bạn cùng lớp → Tin ngay nếu có nhiều người biết"
+                ],
+                ans: 1,
+                explain: "Quy trình 3 bước thẩm định nguồn tin gồm: (1) Kiểm tra tác giả/tổ chức phát hành; (2) Phân tích mục đích bài viết; (3) Đối chiếu với các nguồn tin chính thống."
+            },
+            {
+                id: 8,
+                level: "Vận dụng",
+                question: "Khi lướt mạng xã hội, em thấy một bài đăng có tiêu đề: “Khẩn cấp! Toàn bộ học sinh được nghỉ học 1 tháng từ ngày mai!”. Bài viết không có dấu đỏ hay nguồn từ nhà trường. Em nên xử lí thế nào?",
+                options: [
+                    "A. Chia sẻ ngay vào nhóm lớp để các bạn cùng biết và nghỉ học",
+                    "B. Không chia sẻ vội, kiểm tra lại thông tin trên trang web chính thức của nhà trường hoặc hỏi trực tiếp giáo viên chủ nhiệm",
+                    "C. Nhắn tin thông báo cho phụ huynh chuẩn bị cho nghỉ học",
+                    "D. Bình luận xác nhận thông tin là đúng vì thấy nhiều người chia sẻ"
+                ],
+                ans: 1,
+                explain: "Trước các tin đồn chưa kiểm chứng liên quan đến học tập, học sinh cần kiểm tra lại tại nguồn chính thống của nhà trường hoặc giáo viên chủ nhiệm trước khi tin và chia sẻ."
+            },
+            {
+                id: 9,
+                level: "Vận dụng",
+                question: "Một bài viết trên trang mạng lạ quảng cáo một loại thực phẩm chức năng “chữa khỏi hoàn toàn cận thị trong 5 ngày” kèm đường link đặt mua hàng giảm giá sốc. Mục đích chính của bài viết này là gì?",
+                options: [
+                    "A. Cung cấp kiến thức y khoa chính xác cho cộng đồng",
+                    "B. Quảng cáo, bán hàng thu lợi nhuận nên thông tin thiếu khách quan, không đáng tin cậy",
+                    "C. Báo cáo kết quả nghiên cứu của bệnh viện mắt trung ương",
+                    "D. Hướng dẫn học sinh cách bảo vệ mắt khoa học"
+                ],
+                ans: 1,
+                explain: "Khi phân tích mục đích bài viết (Bước 2 trong quy trình đánh giá độ tin cậy), nếu bài viết nhằm mục đích quảng cáo, bán hàng thổi phồng công dụng thì thông tin đó không đáng tin cậy."
+            },
+            {
+                id: 10,
+                level: "Vận dụng cao",
+                question: "Khi chuẩn bị bài thuyết trình về bảo vệ môi trường, Minh tìm thấy hai bài viết có số liệu khác nhau: Bài A đăng trên một blog cá nhân không ghi nguồn; Bài B đăng trên cổng thông tin của Bộ Tài nguyên và Môi trường (.gov.vn) có trích dẫn báo cáo khoa học. Minh nên chọn nguồn nào và vì sao?",
+                options: [
+                    "A. Chọn Bài A vì blog cá nhân thường viết ngắn gọn và dễ đọc hơn",
+                    "B. Chọn Bài B vì có cơ quan phát hành uy tín, căn cứ khoa học rõ ràng và kiểm chứng được độ chính xác",
+                    "C. Trộn lẫn số liệu của cả hai bài để bài thuyết trình dài hơn",
+                    "D. Tự nghĩ ra số liệu mới cho hấp dẫn người nghe"
+                ],
+                ans: 1,
+                explain: "Bài B đáp ứng đầy đủ các tiêu chí thẩm định độ tin cậy: cơ quan phát hành có thẩm quyền (.gov.vn), có trích dẫn khoa học và đối chiếu được."
+            }
+        ];
+
+        let studentName = "";
+        let className = "";
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let savedResults = [];
+        let lastResultRecord = null;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+
+        /**
+         * Khởi tạo cấu hình từ tham số URL (?script=...&sheet=...) hoặc bộ nhớ trình duyệt
+         */
+        function initStorageConfig() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const paramScript = params.get("script");
+                const paramSheet = params.get("sheet");
+
+                const savedScript = localStorage.getItem("tin8_bai2_script_url");
+                const savedSheet = localStorage.getItem("tin8_bai2_sheet_url");
+
+                if (paramScript) {
+                    googleScriptUrl = paramScript;
+                    localStorage.setItem("tin8_bai2_script_url", paramScript);
+                } else if (savedScript) {
+                    googleScriptUrl = savedScript;
+                }
+
+                if (paramSheet) {
+                    googleSheetViewUrl = paramSheet;
+                    localStorage.setItem("tin8_bai2_sheet_url", paramSheet);
+                } else if (savedSheet) {
+                    googleSheetViewUrl = savedSheet;
+                }
+            } catch (e) {
+                // Bỏ qua nếu môi trường xem trước hạn chế localStorage
+            }
+            updateStorageStatusUI();
+        }
+
+        /**
+         * Kiểm tra xem link Google Apps Script đã được cấu hình hợp lệ chưa
+         */
+        function isGoogleSheetConfigured() {
+            return Boolean(
+                googleScriptUrl &&
+                !googleScriptUrl.includes("THAY_LINK") &&
+                googleScriptUrl.startsWith("http")
+            );
+        }
+
+        /**
+         * Kiểm tra xem link xem trực tiếp Google Sheet đã được gắn chưa
+         */
+        function hasGoogleSheetViewUrl() {
+            return Boolean(
+                googleSheetViewUrl &&
+                !googleSheetViewUrl.includes("THAY_LINK") &&
+                googleSheetViewUrl.startsWith("http")
+            );
+        }
+
+        /**
+         * Cập nhật trạng thái hiển thị kết nối Google Sheet trên thanh công cụ
+         */
+        function updateStorageStatusUI() {
+            const indicator = document.getElementById('storageStatusIndicator');
+            const openSheetBtn = document.getElementById('openSheetShortcutBtn');
+
+            if (hasGoogleSheetViewUrl()) {
+                openSheetBtn.classList.remove('hidden');
+            } else {
+                openSheetBtn.classList.add('hidden');
+            }
+
+            if (isGoogleSheetConfigured()) {
+                indicator.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-600/70 text-emerald-300 font-medium";
+                indicator.innerHTML = "<span>🟢 Đã gắn Google Sheet (Tự động lưu điểm)</span>";
+            } else if (hasGoogleSheetViewUrl()) {
+                indicator.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-950/80 border border-sky-600/70 text-sky-300 font-medium";
+                indicator.innerHTML = "<span>🔵 Đã gắn link xem Sheet (Cần thêm Web App để gửi tự động)</span>";
+            } else {
+                indicator.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/70 border border-amber-600/60 text-amber-300 font-medium";
+                indicator.innerHTML = "<span>🟠 Chưa gắn link Google Sheet</span>";
+            }
+            document.getElementById('savedCountBadge').innerText = savedResults.length;
+        }
+
+        /**
+         * Mở tab Google Sheet của giáo viên
+         */
+        function openGoogleSheetTab() {
+            if (hasGoogleSheetViewUrl()) {
+                window.open(googleSheetViewUrl, "_blank", "noopener,noreferrer");
+            } else {
+                openStorageModal();
+            }
+        }
+
+        /**
+         * Mở & đóng cửa sổ cấu hình Google Sheet
+         */
+        function openStorageModal() {
+            document.getElementById('googleSheetViewInput').value = hasGoogleSheetViewUrl() ? googleSheetViewUrl : "";
+            document.getElementById('googleScriptInput').value = isGoogleSheetConfigured() ? googleScriptUrl : "";
+            document.getElementById('storageModalFeedback').classList.add('hidden');
+            document.getElementById('storageConfigModal').classList.remove('hidden');
+        }
+
+        function closeStorageModal() {
+            document.getElementById('storageConfigModal').classList.add('hidden');
+        }
+
+        /**
+         * Lưu đường link Google Sheet & Google Apps Script từ giao diện
+         */
+        function saveGoogleSheetConfig() {
+            let rawSheetUrl = document.getElementById('googleSheetViewInput').value.trim();
+            let rawScriptUrl = document.getElementById('googleScriptInput').value.trim();
+            const feedback = document.getElementById('storageModalFeedback');
+
+            // Tự động bổ sung https:// nếu người dùng dán thiếu tiền tố
+            if (rawSheetUrl && !/^https?:\/\//i.test(rawSheetUrl)) {
+                rawSheetUrl = "https://" + rawSheetUrl;
+            }
+            if (rawScriptUrl && !/^https?:\/\//i.test(rawScriptUrl)) {
+                rawScriptUrl = "https://" + rawScriptUrl;
+            }
+
+            if (!rawSheetUrl && !rawScriptUrl) {
+                feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-rose-950/80 border border-rose-500 text-rose-200";
+                feedback.innerText = "⚠️ Vui lòng dán ít nhất link Google Sheet hoặc link Web App Apps Script trước khi lưu!";
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            // Kiểm tra nếu người dùng dán nhầm link Google Sheet vào ô Web App
+            if (rawScriptUrl && rawScriptUrl.includes("docs.google.com/spreadsheets")) {
+                feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-rose-950/80 border border-rose-500 text-rose-200";
+                feedback.innerText = "⚠️ Bạn đang dán link Google Sheet vào Ô số 2. Hãy dán link Google Sheet vào Ô số 1, còn Ô số 2 cần link Web App (https://script.google.com/macros/s/.../exec).";
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            if (rawSheetUrl && !rawSheetUrl.startsWith("http")) {
+                feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-rose-950/80 border border-rose-500 text-rose-200";
+                feedback.innerText = "⚠️ Link Google Sheet không hợp lệ (cần bắt đầu bằng https://docs.google.com/spreadsheets/...).";
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            if (rawScriptUrl && !rawScriptUrl.startsWith("https://script.google.com/")) {
+                feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-rose-950/80 border border-rose-500 text-rose-200";
+                feedback.innerText = "⚠️ Link Web App không hợp lệ (cần bắt đầu bằng https://script.google.com/...).";
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('googleSheetViewInput').value = rawSheetUrl;
+            document.getElementById('googleScriptInput').value = rawScriptUrl;
+
+            googleSheetViewUrl = rawSheetUrl || "THAY_LINK_GOOGLE_SHEET_CUA_BAN_VAO_DAY";
+            googleScriptUrl = rawScriptUrl || "THAY_LINK_GOOGLE_APPS_SCRIPT_CUA_CO_QUYNH_VAO_DAY";
+
+            try {
+                if (rawSheetUrl) localStorage.setItem("tin8_bai2_sheet_url", rawSheetUrl);
+                else localStorage.removeItem("tin8_bai2_sheet_url");
+
+                if (rawScriptUrl) localStorage.setItem("tin8_bai2_script_url", rawScriptUrl);
+                else localStorage.removeItem("tin8_bai2_script_url");
+            } catch (e) {}
+
+            updateStorageStatusUI();
+
+            feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-emerald-950/80 border border-emerald-500 text-emerald-200";
+            feedback.innerText = isGoogleSheetConfigured()
+                ? "✅ Đã lưu cấu hình thành công! Bạn có thể bấm '🧪 Gửi kiểm tra thử' để xác nhận dữ liệu vào Google Sheet."
+                : "✅ Đã lưu link xem Google Sheet! Bạn có thể dán thêm link Web App ở Ô số 2 để tự động ghi điểm.";
+            feedback.classList.remove('hidden');
+
+            // Nếu đã có bài làm vừa hoàn thành thì tự động gửi ngay lên Google Sheet
+            if (lastResultRecord && isGoogleSheetConfigured()) {
+                sendDataToSheet(lastResultRecord);
+            }
+        }
+
+        /**
+         * Gửi 1 dòng dữ liệu kiểm tra thử lên Google Sheet để xác nhận kết nối
+         */
+        function testGoogleSheetConnection() {
+            saveGoogleSheetConfig();
+            const feedback = document.getElementById('storageModalFeedback');
+
+            if (!isGoogleSheetConfigured()) {
+                feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-rose-950/80 border border-rose-500 text-rose-200";
+                feedback.innerText = "⚠️ Vui lòng dán link Web App (https://script.google.com/macros/s/.../exec) vào Ô số 2 trước khi gửi kiểm tra thử!";
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-cyan-950/90 border border-cyan-500 text-cyan-200";
+            feedback.innerText = "⏳ Đang gửi 1 dòng dữ liệu kiểm tra thử tới Google Sheet...";
+            feedback.classList.remove('hidden');
+
+            const testPayload = {
+                studentName: "Học sinh Kiểm tra thử",
+                className: "8A0",
+                lessonName: "Bài 2: Kiểm tra kết nối Google Sheet",
+                score: 10,
+                correctCount: "10/10",
+                wrongDetails: "Không có (Dữ liệu test)"
+            };
+
+            fetch(googleScriptUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(testPayload)
+            }).then(() => {
+                feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-emerald-950/90 border border-emerald-500 text-emerald-200";
+                feedback.innerHTML = "✅ <b>Đã gửi yêu cầu kiểm tra thử!</b> Hãy mở Google Sheet của bạn để kiểm tra dòng <i>'Học sinh Kiểm tra thử'</i> đã xuất hiện chưa.";
+            }).catch(err => {
+                feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-rose-950/80 border border-rose-500 text-rose-200";
+                feedback.innerText = "❌ Lỗi kết nối tới Web App: " + err;
+            });
+        }
+
+        /**
+         * Sao chép đường link kèm sẵn tham số cấu hình để gửi cho học sinh
+         */
+        function copyShareableStudentLink() {
+            const feedback = document.getElementById('storageModalFeedback');
+            const baseUrl = window.location.href.split('?')[0];
+            const params = new URLSearchParams();
+
+            if (isGoogleSheetConfigured()) params.set("script", googleScriptUrl);
+            if (hasGoogleSheetViewUrl()) params.set("sheet", googleSheetViewUrl);
+
+            const shareUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = shareUrl;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-cyan-950/90 border border-cyan-500 text-cyan-200";
+            feedback.innerText = "🔗 Đã sao chép đường link kèm cấu hình Google Sheet! Nếu bạn mở file trực tiếp từ máy tính, hãy dán link vào 2 dòng đầu trong mã nguồn trước khi gửi file HTML cho học sinh.";
+            feedback.classList.remove('hidden');
+        }
+
+        /**
+         * Sao chép đoạn mã Google Apps Script mẫu
+         */
+        function copyAppsScriptCode() {
+            const codeText = document.getElementById('appsScriptSample').innerText;
+            const feedback = document.getElementById('storageModalFeedback');
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = codeText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            feedback.className = "p-3 rounded-xl text-xs sm:text-sm font-medium bg-emerald-950/90 border border-emerald-500 text-emerald-200";
+            feedback.innerText = "📋 Đã sao chép mã Google Apps Script! Hãy dán vào Tiện ích mở rộng → Apps Script trong Google Sheet của bạn.";
+            feedback.classList.remove('hidden');
+        }
+
+        /**
+         * Mở & đóng bảng tổng hợp kết quả đã lưu trong phiên
+         */
+        function openResultsModal() {
+            const container = document.getElementById('resultsTableContainer');
+            if (savedResults.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-400">Chưa có bài nộp nào trong phiên hiện tại. Học sinh hoàn thành và nộp bài sẽ hiển thị tại đây.</div>`;
+            } else {
+                let rowsHtml = savedResults.map((r, idx) => `
+                    <tr class="border-t border-slate-800 hover:bg-slate-900/80">
+                        <td class="px-3 py-2.5 text-slate-400">${idx + 1}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-100">${r.studentName}</td>
+                        <td class="px-3 py-2.5 text-cyan-300 font-medium">${r.className}</td>
+                        <td class="px-3 py-2.5 font-extrabold text-amber-300">${r.score}/10</td>
+                        <td class="px-3 py-2.5 text-slate-300">${r.correctCount}</td>
+                        <td class="px-3 py-2.5 text-slate-400 text-xs">${r.wrongDetails}</td>
+                        <td class="px-3 py-2.5 text-xs">${r.syncStatus}</td>
+                    </tr>
+                `).join("");
+
+                container.innerHTML = `
+                    <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                        <thead class="bg-slate-900 text-slate-300 text-xs uppercase">
+                            <tr>
+                                <th class="px-3 py-2.5">#</th>
+                                <th class="px-3 py-2.5">Họ và tên</th>
+                                <th class="px-3 py-2.5">Lớp</th>
+                                <th class="px-3 py-2.5">Điểm</th>
+                                <th class="px-3 py-2.5">Số câu đúng</th>
+                                <th class="px-3 py-2.5">Câu làm sai</th>
+                                <th class="px-3 py-2.5">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                `;
+            }
+            document.getElementById('resultsTableModal').classList.remove('hidden');
+        }
+
+        function closeResultsModal() {
+            document.getElementById('resultsTableModal').classList.add('hidden');
+        }
+
+        /**
+         * Hiển thị thông báo nhắc nhở tại màn hình nhập tên/lớp
+         */
+        function showSetupAlert(message) {
+            const alertBox = document.getElementById('setupAlert');
+            document.getElementById('setupAlertText').innerText = message;
+            alertBox.classList.remove('hidden');
+        }
+
+        /**
+         * Xuất bảng kết quả ra file CSV (mở trực tiếp bằng Microsoft Excel)
+         */
+        function exportResultsToCSV() {
+            if (savedResults.length === 0) {
+                openResultsModal();
+                return;
+            }
+
+            const headers = ["STT", "Thời gian", "Họ và tên", "Lớp", "Bài học", "Điểm số", "Số câu đúng", "Chi tiết câu sai", "Trạng thái đồng bộ"];
+            const rows = savedResults.map((r, idx) => [
+                idx + 1,
+                `"${r.timestamp}"`,
+                `"${r.studentName.replace(/"/g, '""')}"`,
+                `"${r.className.replace(/"/g, '""')}"`,
+                `"${r.lessonName}"`,
+                `${r.score}/10`,
+                `"${r.correctCount}"`,
+                `"${r.wrongDetails.replace(/"/g, '""')}"`,
+                `"${r.syncStatus}"`
+            ]);
+
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Ket_Qua_Trac_Nghiem_Tin8_Bai2.csv";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        /**
+         * Định dạng thời gian mm:ss
+         */
+        function formatTime(sec) {
+            const mins = String(Math.floor(sec / 60)).padStart(2, '0');
+            const secs = String(sec % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function startTimer() {
+            stopTimer();
+            elapsedSeconds = 0;
+            document.getElementById('timerDisplay').innerText = "00:00";
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                document.getElementById('timerDisplay').innerText = formatTime(elapsedSeconds);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        /**
+         * Bắt đầu làm bài trắc nghiệm 10 câu
+         */
+        function startQuiz() {
+            studentName = document.getElementById('studentName').value.trim();
+            className = document.getElementById('className').value.trim();
+
+            if (!studentName || !className) {
+                showSetupAlert("Em vui lòng nhập đầy đủ Họ và Tên cùng Tên Lớp trước khi bắt đầu làm bài trắc nghiệm!");
+                return;
+            }
+
+            userAnswers = new Array(quizQuestions.length).fill(null);
+
+            document.getElementById('setupAlert').classList.add('hidden');
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            document.getElementById('displayStudentInfo').innerText = `${studentName} - Lớp ${className}`;
+
+            renderQuiz();
+            startTimer();
+        }
+
+        /**
+         * Hiển thị toàn bộ 10 câu hỏi trắc nghiệm và bảng điều hướng câu
+         */
+        function renderQuiz() {
+            const navGrid = document.getElementById('questionNavGrid');
+            const container = document.getElementById('quizContainer');
+
+            navGrid.innerHTML = quizQuestions.map((q, idx) => `
+                <button type="button" id="navBtn_${idx}" onclick="scrollToQuestion(${idx})"
+                    class="py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-slate-300 hover:border-cyan-400 transition cursor-pointer">
+                    ${idx + 1}
+                </button>
+            `).join("");
+
+            container.innerHTML = quizQuestions.map((q, qIdx) => {
+                const optionsHtml = q.options.map((opt, optIdx) => `
+                    <button type="button" id="q_${qIdx}_opt_${optIdx}" onclick="selectOption(${qIdx}, ${optIdx})"
+                        class="w-full text-left px-4 py-3 rounded-xl border border-slate-700 bg-slate-900/90 hover:border-cyan-400 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm leading-relaxed transition cursor-pointer">
+                        ${opt}
+                    </button>
+                `).join("");
+
+                return `
+                    <article id="questionCard_${qIdx}" class="bg-slate-800/75 border border-slate-700/90 rounded-2xl p-4 sm:p-5 space-y-3 scroll-mt-32">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-cyan-300 bg-cyan-950/90 border border-cyan-700/70 px-3 py-1 rounded-full">
+                                Câu ${q.id}
+                            </span>
+                            <span class="text-[11px] font-medium text-slate-400 bg-slate-900/90 px-2.5 py-0.5 rounded-full border border-slate-700">
+                                Mức độ: ${q.level}
+                            </span>
+                        </div>
+                        <p class="text-sm sm:text-base font-bold text-slate-50 leading-relaxed">
+                            ${q.question}
+                        </p>
+                        <div class="space-y-2 pt-1">
+                            ${optionsHtml}
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            updateQuizProgress();
+        }
+
+        /**
+         * Chọn đáp án cho từng câu hỏi
+         */
+        function selectOption(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+
+            quizQuestions[qIdx].options.forEach((_, idx) => {
+                const btn = document.getElementById(`q_${qIdx}_opt_${idx}`);
+                if (idx === optIdx) {
+                    btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-cyan-400 bg-cyan-950/80 text-cyan-200 font-semibold text-xs sm:text-sm leading-relaxed transition cursor-pointer shadow-md shadow-cyan-500/10";
+                } else {
+                    btn.className = "w-full text-left px-4 py-3 rounded-xl border border-slate-700 bg-slate-900/90 hover:border-cyan-400 hover:bg-slate-800 text-slate-200 text-xs sm:text-sm leading-relaxed transition cursor-pointer";
+                }
+            });
+
+            const navBtn = document.getElementById(`navBtn_${qIdx}`);
+            navBtn.className = "py-1.5 rounded-lg text-xs font-bold border border-cyan-500 bg-cyan-600 text-white transition cursor-pointer";
+
+            updateQuizProgress();
+        }
+
+        function scrollToQuestion(qIdx) {
+            const card = document.getElementById(`questionCard_${qIdx}`);
+            if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }
+
+        function updateQuizProgress() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            document.getElementById('progressBadge').innerText = `Đã chọn: ${answeredCount}/${quizQuestions.length}`;
+        }
+
+        /**
+         * Kiểm tra trước khi nộp bài
+         */
+        function requestSubmitQuiz() {
+            const unanswered = [];
+            userAnswers.forEach((ans, idx) => {
+                if (ans === null) unanswered.push(`Câu ${idx + 1}`);
+            });
+
+            if (unanswered.length > 0) {
+                document.getElementById('confirmSubmitText').innerText =
+                    `Em chưa chọn đáp án cho ${unanswered.length} câu (${unanswered.join(", ")}). Những câu chưa chọn sẽ không được tính điểm. Em có muốn nộp bài ngay không?`;
+                document.getElementById('confirmSubmitModal').classList.remove('hidden');
+                return;
+            }
+
+            submitQuiz();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmSubmitModal').classList.add('hidden');
+        }
+
+        /**
+         * Chấm điểm, hiển thị đáp án chi tiết và gửi kết quả về Google Sheet
+         */
+        function submitQuiz() {
+            stopTimer();
+
+            let correctCount = 0;
+            const wrongList = [];
+
+            quizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.ans) {
+                    correctCount++;
+                } else {
+                    wrongList.push(`Câu ${q.id}`);
+                }
+            });
+
+            const score = correctCount; // Thang điểm 10 (10 câu x 1 điểm)
+            const durationText = formatTime(elapsedSeconds);
+
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            document.getElementById('finalStudentLine').innerText = `Họ tên: ${studentName} — Lớp: ${className} • Thời gian: ${durationText}`;
+            document.getElementById('finalScore').innerText = `${score}/${quizQuestions.length} điểm (${correctCount}/${quizQuestions.length} câu đúng)`;
+
+            if (correctCount >= 9) {
+                document.getElementById('finalRemark').innerText = "🌟 Xuất sắc! Em nắm rất vững kiến thức Bài 2: Thông tin trong môi trường số.";
+            } else if (correctCount >= 7) {
+                document.getElementById('finalRemark').innerText = "👏 Khá tốt! Em hãy xem lại giải thích các câu chưa đúng bên dưới để hoàn thiện kiến thức nhé.";
+            } else if (correctCount >= 5) {
+                document.getElementById('finalRemark').innerText = "📘 Đạt yêu cầu! Em nên đọc kỹ lại phần giải thích chi tiết và làm lại bài để đạt điểm cao hơn.";
+            } else {
+                document.getElementById('finalRemark').innerText = "💪 Em cần ôn tập kỹ lại Bài 2 (SGK Trang 10–13) và thử sức lại nhé!";
+            }
+
+            renderReviewAnswers();
+
+            const record = {
+                timestamp: new Date().toLocaleString("vi-VN"),
+                studentName: studentName,
+                className: className,
+                lessonName: `Bài 2: Trắc nghiệm Thông tin trong môi trường số (${durationText})`,
+                score: score,
+                correctCount: `${correctCount}/${quizQuestions.length}`,
+                wrongDetails: wrongList.length > 0 ? wrongList.join(", ") : "Không có",
+                syncStatus: "⏳ Chờ đồng bộ"
+            };
+
+            savedResults.push(record);
+            lastResultRecord = record;
+            updateStorageStatusUI();
+
+            sendDataToSheet(record);
+        }
+
+        /**
+         * Hiển thị chi tiết 10 câu hỏi sau khi nộp bài (Đúng/Sai + Giải thích)
+         */
+        function renderReviewAnswers() {
+            const reviewContainer = document.getElementById('reviewContainer');
+
+            reviewContainer.innerHTML = quizQuestions.map((q, idx) => {
+                const chosen = userAnswers[idx];
+                const isCorrect = chosen === q.ans;
+
+                const statusTag = isCorrect
+                    ? `<span class="text-xs font-bold text-emerald-400">✅ Đúng (+1 điểm)</span>`
+                    : (chosen === null
+                        ? `<span class="text-xs font-bold text-amber-400">⚠️ Chưa chọn đáp án (0 điểm)</span>`
+                        : `<span class="text-xs font-bold text-rose-400">❌ Chưa đúng (0 điểm)</span>`);
+
+                const borderClass = isCorrect ? "border-emerald-500/60" : "border-rose-500/60";
+
+                const optsHtml = q.options.map((opt, optIdx) => {
+                    let style = "bg-slate-900/50 border-slate-800 text-slate-400";
+                    let badge = "";
+
+                    if (optIdx === q.ans) {
+                        style = "bg-emerald-950/90 border-emerald-500 text-emerald-200 font-semibold";
+                        badge = " <span class='text-emerald-400 font-bold'>(Đáp án đúng)</span>";
+                    } else if (optIdx === chosen) {
+                        style = "bg-rose-950/90 border-rose-500 text-rose-200";
+                        badge = " <span class='text-rose-400 font-bold'>(Em chọn)</span>";
+                    }
+
+                    return `
+                        <div class="px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm leading-relaxed ${style}">
+                            ${opt}${badge}
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="bg-slate-800/80 border ${borderClass} rounded-2xl p-4 sm:p-5 space-y-2.5 text-left">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-cyan-300">Câu ${q.id} (${q.level})</span>
+                            ${statusTag}
+                        </div>
+                        <p class="text-xs sm:text-sm font-bold text-slate-100 leading-relaxed">${q.question}</p>
+                        <div class="space-y-1.5">${optsHtml}</div>
+                        <div class="mt-2 p-3 rounded-xl bg-slate-900/90 border-l-4 border-cyan-500 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            💡 <strong class="text-cyan-300">Giải thích:</strong> ${q.explain}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /**
+         * Gửi dữ liệu kết quả về Google Apps Script / Google Sheet của giáo viên
+         */
+        function sendDataToSheet(record) {
+            const syncBox = document.getElementById('statusSync');
+
+            if (!isGoogleSheetConfigured()) {
+                record.syncStatus = "💾 Đã lưu trên máy (Chưa gắn Sheet)";
+                updateStorageStatusUI();
+                syncBox.innerHTML = "✅ <b>ĐÃ LƯU VÀO BẢNG KẾT QUẢ TRÊN MÁY!</b><br><span class='text-amber-300'>Lưu ý cho giáo viên:</span> Chưa gắn link Web App Google Sheet nên kết quả đang lưu tạm trên trình duyệt. Hãy nhấn <b>⚙️ Gắn link Google Sheet</b> ở thanh công cụ phía trên để tự động gửi điểm về bảng tính.";
+                return;
+            }
+
+            syncBox.innerHTML = "⏳ Đang tự động gửi kết quả về Google Trang tính của giáo viên...";
+
+            const payload = {
+                studentName: record.studentName,
+                className: record.className,
+                lessonName: record.lessonName,
+                score: record.score,
+                correctCount: record.correctCount,
+                wrongDetails: record.wrongDetails
+            };
+
+            fetch(googleScriptUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                record.syncStatus = "✅ Đã gửi Google Sheet";
+                updateStorageStatusUI();
+                syncBox.innerHTML = "✅ <b>ĐÃ GỬI KẾT QUẢ THÀNH CÔNG:</b> Điểm số và chi tiết bài làm Bài 2 của em đã được tự động ghi vào Google Sheet của giáo viên!";
+            }).catch(err => {
+                record.syncStatus = "❌ Lỗi gửi Sheet";
+                updateStorageStatusUI();
+                syncBox.innerText = "❌ Lỗi kết nối Google Sheet: " + err;
+            });
+        }
+
+        /**
+         * Làm lại bài trắc nghiệm
+         */
+        function resetQuiz() {
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            renderQuiz();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Khởi chạy kiểm tra cấu hình Google Sheet khi tải trang
+        initStorageConfig();
+    </script>
+</body>
+</html>
